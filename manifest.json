@@ -1,0 +1,13 @@
+{
+  "name": "Sweet Steps — Cake Baking Game",
+  "short_name": "Sweet Steps",
+  "description": "A sweet cake-baking game for kids, made by Hoor, age 8, Hoor Kids Edu Games, New Zealand.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#BFE1F2",
+  "theme_color": "#E8567A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sweet Steps — Cake Baking Game</title>
+<meta name="description" content="A sweet cake-baking game for kids — measure, mix, bake, and decorate your own cake! Made by Hoor, age 8, Hoor Kids Edu Games, New Zealand.">
+<meta name="theme-color" content="#E8567A">
+<meta property="og:title" content="Sweet Steps — Cake Baking Game">
+<meta property="og:description" content="Measure it, mix it, bake it, decorate it! A fun baking game made by an 8-year-old game designer.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sweet Steps">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#BFE1F2; --blue-deep:#9CCDE6; --cream:#FFF8EF;
+    --cherry:#E8567A; --cherry-dk:#C53E63; --butter:#F4B860;
+    --cocoa:#4A3525; --cocoa-soft:#7A6253; --pistachio:#7FB069;
+    --peach:#FCE0D2; --shadow:rgba(74,53,37,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--cocoa);
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.55) 0 6px, transparent 7px),
+      radial-gradient(circle at 62% 30%, rgba(255,255,255,.45) 0 5px, transparent 6px),
+      radial-gradient(circle at 85% 70%, rgba(255,255,255,.45) 0 6px, transparent 7px),
+      radial-gradient(circle at 35% 82%, rgba(255,255,255,.4) 0 5px, transparent 6px),
+      var(--blue);
+    background-size:240px 240px,300px 300px,220px 220px,260px 260px,auto;
+    min-height:100%;display:flex;align-items:center;justify-content:center;
+    padding:16px;overflow-x:hidden;
+  }
+  .stage-wrap{width:100%;max-width:460px}
+  .card{
+    background:var(--cream);border-radius:30px;padding:22px 20px 24px;
+    box-shadow:0 14px 0 -4px var(--blue-deep), 0 22px 40px var(--shadow);
+    border:3px solid #fff;position:relative;overflow:hidden;
+  }
+  h1{font-family:'Baloo 2',cursive;font-weight:800;margin:0;line-height:1}
+  h2{font-family:'Baloo 2',cursive;font-weight:700;margin:0 0 2px}
+
+  .stepper{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+  .step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;max-width:78px}
+  .dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;
+    background:#fff;border:2.5px solid var(--blue-deep);transition:transform .25s, background .25s, border-color .25s}
+  .step.active .dot{background:var(--cherry);border-color:var(--cherry-dk);transform:scale(1.12)}
+  .step.done .dot{background:var(--pistachio);border-color:#5e8e4d}
+  .step .lab{font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--cocoa-soft);text-transform:uppercase}
+  .step.active .lab{color:var(--cherry-dk)}
+
+  .btn{font-family:'Baloo 2',cursive;font-weight:700;font-size:19px;border:none;border-radius:18px;padding:15px 22px;width:100%;
+    background:var(--cherry);color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--cherry-dk);
+    transition:transform .08s, box-shadow .08s;user-select:none;touch-action:manipulation}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--cherry-dk)}
+  .btn.ghost{background:#fff;color:var(--cherry-dk);box-shadow:0 6px 0 var(--blue-deep)}
+  .btn.ghost:active{box-shadow:0 2px 0 var(--blue-deep)}
+  .btn.butter{background:var(--butter);box-shadow:0 6px 0 #cf9536;color:var(--cocoa)}
+  .btn.butter:active{box-shadow:0 2px 0 #cf9536}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn.hold{background:var(--pistachio);box-shadow:0 6px 0 #5e8e4d}
+  .btn.hold:active{box-shadow:0 2px 0 #5e8e4d}
+
+  .sub{color:var(--cocoa-soft);font-weight:700;font-size:14px;margin:6px 0 0}
+  .center{text-align:center}.mt{margin-top:16px}.mt-s{margin-top:10px}
+
+  .hero-cake{font-size:84px;text-align:center;line-height:1;margin:6px 0 2px;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+  .recipe-pill{display:inline-flex;align-items:center;gap:8px;background:var(--peach);border-radius:999px;padding:8px 16px;
+    font-family:'Baloo 2';font-weight:700;color:var(--cherry-dk);margin:4px auto 0}
+
+  /* measure cup */
+  .cup-row{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:14px 0 6px}
+  .cup{position:relative;width:118px;height:170px;background:linear-gradient(#ffffff,#f3f6f8);
+    border:4px solid var(--cocoa);border-top:none;border-radius:10px 10px 24px 24px;overflow:hidden}
+  .cup::after{content:"";position:absolute;right:-26px;top:34px;width:26px;height:50px;border:4px solid var(--cocoa);border-left:none;border-radius:0 30px 30px 0}
+  .fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:var(--ing,#ead9b0);transition:height .04s linear}
+  .fill::before{content:"";position:absolute;top:-7px;left:0;right:0;height:12px;background:rgba(255,255,255,.35);border-radius:50%}
+  .band{position:absolute;left:0;right:0;background:rgba(127,176,105,.32);border-top:2.5px dashed var(--pistachio);border-bottom:2.5px dashed var(--pistachio)}
+  .band .tag{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#4e7a3d}
+  .ing-name{font-family:'Baloo 2';font-weight:700;font-size:19px;text-align:center}
+  .ing-icon{font-size:30px;text-align:center;line-height:1}
+
+  /* meters */
+  .meter{position:relative;height:46px;border-radius:14px;overflow:hidden;border:3px solid var(--cocoa);margin:18px 0 8px}
+  .meter .grad{position:absolute;inset:0}
+  .zone{position:absolute;top:0;bottom:0;border-left:3px solid #fff;border-right:3px solid #fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+  .needle{position:absolute;top:-4px;bottom:-4px;width:6px;background:var(--cocoa);border-radius:4px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+  .scale-lab{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--cocoa-soft);text-transform:uppercase;letter-spacing:.03em}
+
+  /* ---- cake (shape-aware) ---- */
+  .cake-stage{position:relative;width:230px;height:200px;margin:6px auto 4px;touch-action:none}
+  .plate{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:212px;height:26px;background:#e9eef1;border-radius:50%;box-shadow:0 6px 0 rgba(74,53,37,.12)}
+  .plate::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:172px;height:18px;background:#dfe6ea;border-radius:50%}
+  .cake-body{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:160px;height:128px}
+  .topping-layer{position:absolute;inset:0;z-index:6;pointer-events:none}
+  /* one filled element, clipped/rounded per shape: frosting on top, thin sponge band at the base */
+  .cake-fill{position:absolute;inset:0;
+    background:linear-gradient(to bottom,var(--frost,#fff) 0,var(--frost,#fff) 68%,var(--sponge,#E7C9A0) 68%,var(--sponge,#E7C9A0) 100%);
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.06), inset 0 8px 0 rgba(255,255,255,.18)}
+  /* cupcake is built from two pieces instead of a single silhouette */
+  .cake-body.cup .liner{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:110px;height:64px;
+    background:repeating-linear-gradient(94deg,#e08aa0 0 9px,#f3b9c8 9px 18px);clip-path:polygon(13% 0,87% 0,100% 100%,0 100%);border-radius:0 0 12px 12px}
+  .cake-body.cup .swirl{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);width:126px;height:80px;background:var(--frost,#fff);
+    border-radius:54% 54% 46% 46%/62% 62% 38% 38%;box-shadow:inset 0 -7px 0 rgba(0,0,0,.06)}
+  .cake-body.cup .swirl::before{content:"";position:absolute;left:22px;top:14px;width:46px;height:20px;background:rgba(255,255,255,.4);border-radius:50%}
+
+  .top{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));pointer-events:none;animation:pop .22s ease}
+  @keyframes pop{from{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(0)}to{transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(1)}}
+  .top.sprinkle{width:13px;height:5px;border-radius:4px;background:var(--c)}
+  .top.pearl{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.18),inset 2px 2px 0 rgba(255,255,255,.6)}
+  .top.star{width:17px;height:17px;background:var(--c);clip-path:polygon(50% 2%,61% 35%,96% 35%,68% 57%,79% 92%,50% 70%,21% 92%,32% 57%,4% 35%,39% 35%)}
+  .top.cherry{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 0 rgba(0,0,0,.22)}
+  .top.cherry::after{content:"";position:absolute;left:60%;top:-7px;width:2px;height:8px;background:#7a9b3a;border-radius:2px;transform:rotate(16deg)}
+  .top.candle{width:6px;height:20px;border-radius:3px;background:repeating-linear-gradient(48deg,var(--c) 0 4px,#fff 4px 8px)}
+  .top.candle::after{content:"";position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:7px;height:11px;
+    background:radial-gradient(circle at 50% 65%,#ffe07a,#ff8a1e);border-radius:50% 50% 50% 50%/65% 65% 40% 40%}
+  .top.hrt{width:16px;height:16px}
+  .top.hrt::before,.top.hrt::after{content:"";position:absolute;top:1px;left:8px;width:8px;height:13px;background:var(--c);border-radius:8px 8px 0 0;transform:rotate(-45deg);transform-origin:0 100%}
+  .top.hrt::after{left:0;transform:rotate(45deg);transform-origin:100% 100%}
+  .top.swirl{width:16px;height:16px;border-radius:50%;background:conic-gradient(from 0deg,var(--c),#fff 30%,var(--c) 60%,#fff 90%,var(--c));box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+
+  /* pickers */
+  .picker-label{font-family:'Baloo 2';font-weight:700;font-size:14px;margin:10px 0 6px;color:var(--cocoa-soft)}
+  .shapes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .shapebtn{font-family:'Baloo 2';font-weight:700;font-size:13px;padding:8px 13px;border-radius:13px;background:#fff;border:3px solid var(--blue-deep);color:var(--cocoa-soft);cursor:pointer;transition:transform .1s}
+  .shapebtn.sel{border-color:var(--cherry);color:var(--cherry-dk);background:var(--peach);transform:translateY(-2px)}
+  .swatches{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .swatch{width:38px;height:38px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 0 var(--shadow);cursor:pointer;transition:transform .1s}
+  .swatch.sel{transform:scale(1.15) translateY(-2px);outline:3px solid var(--cocoa)}
+  .topbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .topbtn{position:relative;width:58px;height:60px;border-radius:14px;background:#fff;border:3px solid var(--blue-deep);cursor:pointer;transition:transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6px}
+  .topbtn.sel{border-color:var(--cherry);transform:scale(1.06) translateY(-2px);background:var(--peach)}
+  .topbtn .prev{position:absolute;left:50%;top:20px;transform:translate(-50%,-50%)}
+  .topbtn .tl{font-family:'Nunito';font-weight:800;font-size:9.5px;color:var(--cocoa-soft);text-transform:uppercase;letter-spacing:.02em}
+  .themes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .themebtn{display:flex;align-items:center;gap:5px;font-family:'Baloo 2';font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:13px;background:#fff;border:3px solid var(--blue-deep);color:var(--cocoa-soft);cursor:pointer;transition:transform .1s}
+  .themebtn.sel{border-color:var(--cherry);color:var(--cherry-dk);background:var(--peach);transform:translateY(-2px)}
+  .themebtn .te{font-size:15px}
+
+  .grade{font-family:'Baloo 2';font-weight:800;font-size:64px;line-height:1;text-align:center;color:var(--cherry)}
+  .bar{height:14px;background:#eef3f6;border-radius:10px;overflow:hidden;margin-top:5px}
+  .bar > i{display:block;height:100%;background:var(--pistachio);border-radius:10px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .brk{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:12px}
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);background:var(--cocoa);color:#fff;padding:10px 18px;border-radius:999px;font-family:'Baloo 2';font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .flash{animation:flash .5s}
+  @keyframes flash{0%{background:var(--cream)}40%{background:#fff}100%{background:var(--cream)}}
+  .credit{text-align:center;font-size:10.5px;font-weight:800;color:var(--cocoa-soft);letter-spacing:.02em;margin-top:14px;opacity:.7}
+
+  /* feedback form */
+  .moodrow{display:flex;gap:9px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .moodbtn{font-size:28px;background:#fff;border:3px solid var(--blue-deep);border-radius:16px;width:54px;height:54px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s;user-select:none}
+  .moodbtn.sel{border-color:var(--cherry);background:var(--peach);transform:scale(1.12) translateY(-2px)}
+  .fb-label{font-family:'Baloo 2';font-weight:700;font-size:13.5px;margin:14px 0 6px;color:var(--cocoa-soft)}
+  .fb-input,.fb-textarea{width:100%;font-family:'Nunito';font-weight:700;font-size:15px;color:var(--cocoa);
+    border:3px solid var(--blue-deep);border-radius:14px;padding:10px 14px;background:#fff;resize:none}
+  .fb-input:focus,.fb-textarea:focus{outline:none;border-color:var(--cherry)}
+  .fb-textarea{min-height:74px;line-height:1.35;font-family:'Nunito'}
+  .fb-count{text-align:right;font-size:11px;color:var(--cocoa-soft);font-weight:700;margin-top:2px}
+
+  /* mute toggle */
+  .mute-btn{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#fff;
+    border:2.5px solid var(--blue-deep);font-size:15px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;z-index:20;user-select:none}
+  .mute-btn:active{transform:scale(.92)}
+
+  /* confetti */
+  .confetti{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;opacity:.95;z-index:60;
+    pointer-events:none;animation:confetti-fall linear forwards}
+  @keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(640px) rotate(440deg);opacity:.1}}
+
+  /* stat pill (best score / cakes baked) */
+  .stat-pill{display:inline-flex;align-items:center;gap:8px;background:var(--blue);border-radius:999px;padding:7px 15px;
+    font-family:'Baloo 2';font-weight:700;color:var(--cocoa);margin:8px auto 0;font-size:12.5px}
+
+  /* easy mode toggle on intro */
+  .toggle-row{display:flex;justify-content:center}
+
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="stage-wrap">
+  <div class="card" id="card">
+    <button class="mute-btn" id="muteBtn" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+    <div class="stepper" id="stepper">
+      <div class="step" data-s="0"><div class="dot">🥣</div><div class="lab">Measure</div></div>
+      <div class="step" data-s="1"><div class="dot">🌀</div><div class="lab">Mix</div></div>
+      <div class="step" data-s="2"><div class="dot">🔥</div><div class="lab">Bake</div></div>
+      <div class="step" data-s="3"><div class="dot">🎀</div><div class="lab">Decorate</div></div>
+    </div>
+    <div id="screen"></div>
+    <div class="credit">Made by Hoor 🎂 Hoor Kids Edu Games · New Zealand 🌏</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const screen=document.getElementById('screen');
+  const card=document.getElementById('card');
+  const stepper=document.getElementById('stepper');
+  const toastEl=document.getElementById('toast');
+  const muteBtn=document.getElementById('muteBtn');
+
+  /* ---- tiny synthesized sound engine (no audio files needed) ---- */
+  const SOUND_KEY='sweetSteps_muted';
+  let muted=false;
+  try{muted=localStorage.getItem(SOUND_KEY)==='1';}catch(e){}
+  function syncMuteBtn(){muteBtn.textContent=muted?'🔇':'🔊';}
+  syncMuteBtn();
+  muteBtn.onclick=()=>{muted=!muted;try{localStorage.setItem(SOUND_KEY,muted?'1':'0');}catch(e){}syncMuteBtn();};
+
+  let actx=null;
+  function ac(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}}return actx;}
+  function beep(freq,dur,type,vol,delay){
+    if(muted)return; const ctx=ac(); if(!ctx)return;
+    const t0=ctx.currentTime+(delay||0);
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type=type||'sine';osc.frequency.setValueAtTime(freq,t0);
+    gain.gain.setValueAtTime(0,t0);
+    gain.gain.linearRampToValueAtTime(vol||0.16,t0+0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(t0);osc.stop(t0+dur+0.02);
+  }
+  const SFX={
+    pourStart(){beep(330,.12,'sine',.10);},
+    pourStop(acc){beep(acc>=80?660:420,.14,'triangle',.16);},
+    mixSet(acc){beep(acc>=80?780:520,.16,'square',.13);},
+    bakeDing(){beep(880,.12,'sine',.18,0);beep(1180,.16,'sine',.16,.09);},
+    burnt(){beep(160,.32,'sawtooth',.16);},
+    tap(){beep(740,.06,'sine',.1);},
+    star(){[523,659,784,1046].forEach((f,i)=>beep(f,.22,'sine',.18,i*.11));}
+  };
+
+  /* ---- persistent best score / cakes baked / easy mode (saved in this browser) ---- */
+  const STATS_KEY='sweetSteps_stats', EASY_KEY='sweetSteps_easy';
+  function loadStats(){try{const raw=localStorage.getItem(STATS_KEY);if(raw)return JSON.parse(raw);}catch(e){}return{best:0,baked:0};}
+  function saveStats(s){try{localStorage.setItem(STATS_KEY,JSON.stringify(s));}catch(e){}}
+  let stats=loadStats();
+  let easyMode=false;
+  try{easyMode=localStorage.getItem(EASY_KEY)==='1';}catch(e){}
+  function saveEasy(v){try{localStorage.setItem(EASY_KEY,v?'1':'0');}catch(e){}}
+
+  /* ---- confetti burst for top scores ---- */
+  function confettiBurst(n){
+    const colors=['#E8567A','#F4B860','#7FB069','#9CCDE6','#B07FD0','#FFE9EF'];
+    for(let i=0;i<(n||28);i++){
+      const el=document.createElement('div');el.className='confetti';
+      el.style.left=Math.random()*100+'%';
+      el.style.background=colors[Math.floor(Math.random()*colors.length)];
+      el.style.animationDuration=(1.3+Math.random()*1.2)+'s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),2800);
+    }
+  }
+
+  const RECIPES=[
+    {name:'Vanilla Dream',emoji:'🎂',sponge:'#E7C9A0',frost:'#FFE9EF',accent:'#E8567A',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Sugar',i:'🍚',c:'#F3F0E7'},{n:'Butter',i:'🧈',c:'#F4D87A'}]},
+    {name:'Chocolate Fudge',emoji:'🍫',sponge:'#8a5a3c',frost:'#6B4A33',accent:'#C98A5A',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Cocoa',i:'🍫',c:'#7a4a2c'},{n:'Sugar',i:'🍚',c:'#F3F0E7'}]},
+    {name:'Strawberry Swirl',emoji:'🍰',sponge:'#F2C9C0',frost:'#FBC0D0',accent:'#E8567A',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Sugar',i:'🍚',c:'#F3F0E7'},{n:'Strawberry',i:'🍓',c:'#E8567A'}]},
+    {name:'Lemon Zest',emoji:'🍋',sponge:'#F5E6A8',frost:'#FFF3B0',accent:'#EFC02E',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Sugar',i:'🍚',c:'#F3F0E7'},{n:'Lemon',i:'🍋',c:'#F4DC5A'}]},
+    {name:'Blueberry Burst',emoji:'🫐',sponge:'#8E89B5',frost:'#E6E1F5',accent:'#6F63A8',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Sugar',i:'🍚',c:'#F3F0E7'},{n:'Blueberry',i:'🫐',c:'#5B4E8C'}]},
+    {name:'Caramel Crunch',emoji:'🧈',sponge:'#C68A4B',frost:'#F0C98A',accent:'#B97A30',
+      ings:[{n:'Flour',i:'🌾',c:'#EBDCC0'},{n:'Sugar',i:'🍚',c:'#F3F0E7'},{n:'Caramel',i:'🍯',c:'#C68A4B'}]}
+  ];
+  const FROSTINGS=['#FFFFFF','#FBC0D0','#FFE9EF','#C9E8F2','#D9F0C9','#FFF3B0','#6B4A33'];
+  const SPRINKLES=['#E8567A','#F4C04E','#7FB069','#5AAEE0','#B07FD0','#ffffff'];
+  const SHAPES=[
+    {id:'classic',label:'Classic'},{id:'square',label:'Square'},
+    {id:'tiered',label:'Tiered'},{id:'cupcake',label:'Cupcake'},{id:'heart',label:'Heart'}
+  ];
+  const THEMES=[
+    {id:'birthday',label:'Birthday',emoji:'🎉',accent:'#E8567A',hero:'#FBC0D0',
+      frostings:['#FFFFFF','#FBC0D0','#C9E8F2','#FFF3B0','#D9F0C9','#6B4A33'],
+      sprinkles:['#E8567A','#F4C04E','#7FB069','#5AAEE0','#B07FD0','#ffffff'],
+      decos:['sprinkle','star','heart','pearl','cherry','candle']},
+    {id:'wedding',label:'Wedding',emoji:'💍',accent:'#D9B779',hero:'#FFFFFF',
+      frostings:['#FFFFFF','#FBEFD9','#F6D9DE','#DCEAF2','#EFE3F2','#F3E7C8'],
+      sprinkles:['#FFFFFF','#F3E7C8','#E8C9A0','#EAD9E2','#D9B779'],
+      decos:['pearl','swirl','heart','star','sprinkle','cherry']},
+    {id:'halloween',label:'Halloween',emoji:'🎃',accent:'#E8731F',hero:'#F0892B',
+      frostings:['#F0892B','#7A4FA3','#3A2E45','#FFFFFF','#6FB04A','#2A2230'],
+      sprinkles:['#F0892B','#7A4FA3','#2A2230','#6FB04A','#ffffff'],
+      decos:['star','sprinkle','pearl','candle','swirl','cherry']},
+    {id:'valentine',label:'Valentine',emoji:'❤️',accent:'#E0294B',hero:'#F6B6C6',
+      frostings:['#FFFFFF','#F6B6C6','#E0294B','#F2D7DE','#C53E63','#7A3B5A'],
+      sprinkles:['#E0294B','#F6B6C6','#ffffff','#C53E63'],
+      decos:['heart','cherry','pearl','sprinkle','swirl','star']},
+    {id:'tropical',label:'Tropical',emoji:'🌴',accent:'#1FB6A6',hero:'#19B6A6',
+      frostings:['#19B6A6','#7FD14B','#F6B73C','#FF6F61','#FFFFFF','#FFE36E'],
+      sprinkles:['#FF6F61','#F6B73C','#7FD14B','#19B6A6','#ffffff'],
+      decos:['cherry','star','sprinkle','pearl','swirl','heart']},
+    {id:'unicorn',label:'Unicorn',emoji:'🦄',accent:'#B07FD0',hero:'#F2D7F5',
+      frostings:['#F2D7F5','#FFFFFF','#C9E8F2','#FFF3B0','#FBC0D0','#D9C9F2'],
+      sprinkles:['#B07FD0','#5AAEE0','#F4C04E','#E8567A','#7FB069','#ffffff'],
+      decos:['star','sprinkle','swirl','pearl','heart','cherry']},
+    {id:'space',label:'Space',emoji:'🚀',accent:'#5AAEE0',hero:'#2A2A52',
+      frostings:['#2A2A52','#3A3A78','#FFFFFF','#5AAEE0','#1B1B38','#B07FD0'],
+      sprinkles:['#5AAEE0','#F4C04E','#ffffff','#B07FD0','#E8567A'],
+      decos:['star','sprinkle','pearl','swirl','cherry','candle']}
+  ];
+
+  let state={};
+  function resetState(){
+    state={recipe:RECIPES[Math.floor(Math.random()*RECIPES.length)],ingIndex:0,
+      scores:{measure:0,mix:0,bake:0,decorate:0},measureAcc:[],
+      theme:THEMES[0],shape:'classic',frost:'#FFFFFF',toppings:[],topTypes:new Set(),bakedColor:null};
+  }
+  function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>toastEl.classList.remove('show'),1400);}
+  function setStep(n){[...stepper.children].forEach((el,i)=>{el.classList.toggle('active',i===n);el.classList.toggle('done',i<n);});}
+  function showStepper(s){stepper.style.display=s?'flex':'none';}
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  /* ---- cake rendering ---- */
+  function shapeStyle(shape){
+    const heart="path('M80 124 C 18 84 4 46 32 26 C 58 10 80 30 80 46 C 80 30 102 10 128 26 C 156 46 142 84 80 124 Z')";
+    const tier="polygon(0% 100%,0% 56%,24% 56%,24% 10%,76% 10%,76% 56%,100% 56%,100% 100%)";
+    if(shape==='square')  return 'border-radius:6px';
+    if(shape==='heart')   return '-webkit-clip-path:'+heart+';clip-path:'+heart;
+    if(shape==='tiered')  return '-webkit-clip-path:'+tier+';clip-path:'+tier;
+    return 'border-radius:46% 46% 16px 16px / 28% 28% 16px 16px'; /* classic: domed top */
+  }
+  function renderCake(container,shape,frost,sponge){
+    container.className='cake-body'+(shape==='cupcake'?' cup':'');
+    container.style.setProperty('--frost',frost);
+    container.style.setProperty('--sponge',sponge);
+    let inner = (shape==='cupcake')
+      ? '<div class="liner"></div><div class="swirl"></div>'
+      : '<div class="cake-fill" style="'+shapeStyle(shape)+'"></div>';
+    container.innerHTML = inner + '<div class="topping-layer"></div>';
+    return container.querySelector('.topping-layer');
+  }
+  function toppingEl(t){
+    const cls={sprinkle:'sprinkle',pearl:'pearl',star:'star',cherry:'cherry',candle:'candle',hrt:'hrt',heart:'hrt',swirl:'swirl'}[t.type];
+    const s=document.createElement('span');
+    s.className='top '+cls;
+    s.style.left=t.x+'%';s.style.top=t.y+'%';
+    s.style.setProperty('--c',t.c);s.style.setProperty('--r',(t.r||0)+'deg');
+    return s;
+  }
+  function toppingColor(type){
+    const th=state.theme, a=th.accent;
+    if(type==='sprinkle')return th.sprinkles[Math.floor(Math.random()*th.sprinkles.length)];
+    if(type==='star')return '#F4C04E';
+    if(type==='cherry')return '#D6244B';
+    return a; /* pearl, candle, hrt, swirl follow the theme accent */
+  }
+
+  /* ============ INTRO ============ */
+  function intro(){
+    showStepper(false);resetState();
+    const r=state.recipe;
+    screen.innerHTML=`<div class="center">
+      <div class="hero-cake">${r.emoji}</div>
+      <h1 style="font-size:34px;color:var(--cherry)">Sweet Steps</h1>
+      <p class="sub" style="font-size:15px">Measure it, mix it, bake it, decorate it.<br>Four steps to the perfect cake.</p>
+      <div class="recipe-pill">Today's recipe: ${r.name}</div>
+      ${stats.baked>0?`<div class="stat-pill">🏅 Best: ${stats.best} &nbsp; · &nbsp; 🎂 Cakes baked: ${stats.baked}</div>`:''}
+      <button class="btn mt" id="startBtn">Start baking</button>
+      <button class="btn ghost mt-s" id="easyBtn">${easyMode?'✅ Easy mode: ON':'⬜ Easy mode: OFF'}</button>
+      <p class="sub mt-s" style="font-size:12.5px">A new recipe every round 🧁</p></div>`;
+    document.getElementById('startBtn').onclick=()=>{SFX.tap();measure();};
+    document.getElementById('easyBtn').onclick=(e)=>{
+      easyMode=!easyMode;saveEasy(easyMode);
+      e.target.textContent=easyMode?'✅ Easy mode: ON':'⬜ Easy mode: OFF';
+      toast(easyMode?'Easy mode on — wider target zones! 🎯':'Easy mode off — back to normal!');
+    };
+  }
+
+  /* ============ 1. MEASURE ============ */
+  let pourRAF=null;
+  function measure(){
+    showStepper(true);setStep(0);
+    const r=state.recipe, ing=r.ings[state.ingIndex];
+    const lo=rand(easyMode?40:46,easyMode?52:60), hi=lo+rand(easyMode?26:16,easyMode?34:22), center=(lo+hi)/2;
+    let fill=0,pouring=false,locked=false;
+    screen.innerHTML=`
+      <h2 class="center">Measure the ingredients</h2>
+      <p class="sub center">Hold to pour — stop in the green band. (${state.ingIndex+1} of ${r.ings.length})</p>
+      <div class="cup-row">
+        <div style="text-align:center"><div class="ing-icon">${ing.i}</div><div class="ing-name">${ing.n}</div></div>
+        <div class="cup"><div class="band" style="bottom:${lo}%;height:${hi-lo}%"><span class="tag">just right</span></div>
+          <div class="fill" id="fill" style="--ing:${ing.c}"></div></div>
+      </div>
+      <button class="btn hold" id="pour">Hold to pour</button>
+      <button class="btn ghost mt-s hidden" id="next">Add to bowl</button>`;
+    const fillEl=document.getElementById('fill'),pourBtn=document.getElementById('pour'),nextBtn=document.getElementById('next');
+    function tick(){if(pouring&&!locked){fill=clamp(fill+(easyMode?0.72:0.95),0,108);fillEl.style.height=Math.min(fill,100)+'%';if(fill>=108)stopPour();}pourRAF=requestAnimationFrame(tick);}
+    function startPour(e){e.preventDefault();if(locked)return;pouring=true;SFX.pourStart();}
+    function stopPour(){if(locked)return;pouring=false;locked=true;cancelAnimationFrame(pourRAF);pourRAF=null;
+      let acc=(fill>=lo&&fill<=hi)?100-Math.abs(fill-center)/((hi-lo)/2)*12:Math.max(0,80-Math.abs(fill-center)*2.6);
+      acc=Math.round(clamp(acc,0,100));state.measureAcc.push(acc);SFX.pourStop(acc);
+      pourBtn.classList.add('hidden');nextBtn.classList.remove('hidden');
+      nextBtn.textContent=(state.ingIndex<r.ings.length-1)?`Nice! Add to bowl (${acc}%)`:`Into the bowl! (${acc}%)`;
+      toast(acc>=88?'Perfect pour!':acc>=65?'Pretty good!':fill>hi?'A little heavy!':'A bit light!');}
+    pourBtn.addEventListener('pointerdown',startPour);pourBtn.addEventListener('pointerup',stopPour);
+    pourBtn.addEventListener('pointerleave',stopPour);pourBtn.addEventListener('pointercancel',stopPour);
+    nextBtn.onclick=()=>{if(state.ingIndex<r.ings.length-1){state.ingIndex++;measure();}
+      else{state.scores.measure=Math.round(state.measureAcc.reduce((a,b)=>a+b,0)/state.measureAcc.length);mix();}};
+    tick();
+  }
+
+  /* ============ 2. MIX ============ */
+  let mixRAF=null;
+  function mix(){
+    setStep(1);
+    const zlo=rand(38,52),zw=rand(easyMode?22:14,easyMode?30:18),zhi=zlo+zw,center=(zlo+zhi)/2;
+    let pos=0,dir=1,speed=rand(.85,1.05)*(easyMode?0.8:1),set=false;
+    screen.innerHTML=`
+      <h2 class="center">Mix the batter</h2>
+      <p class="sub center">Tap <b>Set</b> when the spoon hits the "just mixed" zone.</p>
+      <div class="meter"><div class="grad" style="background:linear-gradient(90deg,#f3d9b0,#e9c47e 45%,#cf9a4f)"></div>
+        <div class="zone" style="left:${zlo}%;width:${zw}%"></div><div class="needle" id="needle" style="left:0%"></div></div>
+      <div class="scale-lab"><span>Lumpy</span><span>Just mixed</span><span>Over-mixed</span></div>
+      <button class="btn butter mt" id="setBtn">🥄 Set</button>
+      <button class="btn ghost mt-s hidden" id="next">Pour into the tin</button>`;
+    const needle=document.getElementById('needle'),setBtn=document.getElementById('setBtn'),nextBtn=document.getElementById('next');
+    function tick(){if(!set){pos+=dir*speed;if(pos>=100){pos=100;dir=-1}if(pos<=0){pos=0;dir=1}needle.style.left=pos+'%';speed=rand(.85,1.15)*(easyMode?0.8:1);mixRAF=requestAnimationFrame(tick);}}
+    setBtn.onclick=()=>{if(set)return;set=true;cancelAnimationFrame(mixRAF);
+      let acc=Math.round(clamp(100-Math.abs(pos-center)*2.7,0,100));state.scores.mix=acc;SFX.mixSet(acc);
+      needle.style.background=acc>=70?'var(--pistachio)':'var(--cherry)';
+      setBtn.classList.add('hidden');nextBtn.classList.remove('hidden');
+      toast(acc>=85?'Silky smooth!':acc>=60?'Good batter!':pos>center?'Over-mixed a touch!':'Still a little lumpy!');};
+    nextBtn.onclick=()=>bake();tick();
+  }
+
+  /* ============ 3. BAKE ============ */
+  let bakeRAF=null;
+  function bake(){
+    setStep(2);
+    const zlo=rand(64,72),zw=rand(easyMode?20:13,easyMode?28:17),zhi=zlo+zw,center=(zlo+zhi)/2;
+    let done=0,taken=false,burnt=false;const rate=rand(easyMode?10:13,easyMode?13:17)/60;const r=state.recipe;
+    screen.innerHTML=`
+      <h2 class="center">Bake it!</h2>
+      <p class="sub center">Take it out at the golden moment — not raw, not burnt.</p>
+      <div class="cake-stage"><div class="plate"></div>
+        <div class="cake-body"><div class="cake-fill" id="bakeSponge" style="background:#f0e2c6;border-radius:46% 46% 16px 16px / 28% 28% 16px 16px"></div></div></div>
+      <div class="meter"><div class="grad" style="background:linear-gradient(90deg,#f6e7c8,#e9c47e 55%,#b06a35 85%,#5a3320)"></div>
+        <div class="zone" style="left:${zlo}%;width:${zw}%"></div><div class="needle" id="bneedle" style="left:0%"></div></div>
+      <div class="scale-lab"><span>Raw</span><span>Golden</span><span>Burnt</span></div>
+      <button class="btn mt" id="takeBtn">🧤 Take it out</button>
+      <button class="btn ghost mt-s hidden" id="next">Time to decorate</button>`;
+    const bneedle=document.getElementById('bneedle'),takeBtn=document.getElementById('takeBtn'),nextBtn=document.getElementById('next'),sponge=document.getElementById('bakeSponge');
+    function colorFor(d){if(d<center)return r.sponge;const over=clamp((d-zhi)/(100-zhi),0,1);return over>0?mixHex(r.sponge,'#4a2c18',over):r.sponge;}
+    function finish(){cancelAnimationFrame(bakeRAF);
+      let acc=burnt?Math.max(0,30-(done-100)):Math.round(clamp(100-Math.abs(done-center)*3.1,0,100));
+      acc=Math.round(clamp(acc,0,100));state.scores.bake=acc;state.bakedColor=colorFor(done);
+      sponge.style.background=state.bakedColor;
+      bneedle.style.background=acc>=70?'var(--pistachio)':'var(--cherry)';
+      takeBtn.classList.add('hidden');nextBtn.classList.remove('hidden');
+      if(burnt)SFX.burnt();else SFX.bakeDing();
+      toast(burnt?'Oops — a bit burnt! 🔥':acc>=85?'Golden perfection! ✨':acc>=60?'Nicely baked!':done<center?'Still a bit doughy!':'Overdone a touch!');}
+    function tick(){if(taken)return;done+=rate*1.6;bneedle.style.left=clamp(done,0,100)+'%';sponge.style.background=colorFor(done);
+      if(done>=100&&!taken){taken=true;burnt=true;finish();return;}bakeRAF=requestAnimationFrame(tick);}
+    takeBtn.onclick=()=>{if(taken)return;taken=true;finish();};
+    nextBtn.onclick=()=>decorate();tick();
+  }
+  function mixHex(a,b,t){const pa=[parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)];
+    const pb=[parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];
+    return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+
+  /* ============ 4. DECORATE ============ */
+  function decorate(){
+    setStep(3);
+    const r=state.recipe, sponge=state.bakedColor||r.sponge;
+    let selTop=null;
+    const TOPLABEL={sprinkle:'Sprinkles',pearl:'Pearls',hrt:'Hearts',heart:'Hearts',star:'Stars',cherry:'Cherry',candle:'Candle',swirl:'Rosette'};
+
+    screen.innerHTML=`
+      <h2 class="center">Decorate your cake</h2>
+      <p class="sub center">Pick a theme, shape &amp; frosting, then tap the cake to decorate.</p>
+      <div class="cake-stage"><div class="plate"></div><div class="cake-body" id="cakeBody"></div></div>
+      <div class="picker-label">Theme</div><div class="themes" id="themes"></div>
+      <div class="picker-label">Cake shape</div><div class="shapes" id="shapes"></div>
+      <div class="picker-label">Frosting</div><div class="swatches" id="swatches"></div>
+      <div class="picker-label">Decorations</div><div class="topbtns" id="topbtns"></div>
+      <button class="btn mt" id="finishBtn">Finish &amp; taste-test</button>`;
+
+    const cakeBody=document.getElementById('cakeBody');
+    let layer=renderCake(cakeBody,state.shape,state.frost,sponge);
+    state.toppings.forEach(t=>layer.appendChild(toppingEl(t)));
+
+    function rebuild(){
+      layer=renderCake(cakeBody,state.shape,state.frost,sponge);
+      state.toppings.forEach(t=>layer.appendChild(toppingEl(t)));
+    }
+    function place(e){
+      if(!selTop){toast('Pick a decoration first!');return;}
+      if(state.toppings.length>=45)return;
+      const rect=cakeBody.getBoundingClientRect();
+      const x=((e.clientX-rect.left)/rect.width)*100, y=((e.clientY-rect.top)/rect.height)*100;
+      if(y>86||y<4||x<4||x>96)return;
+      const t={type:selTop,x:+x.toFixed(1),y:+y.toFixed(1),c:toppingColor(selTop),
+        r:selTop==='sprinkle'?Math.round(rand(-70,70)):(selTop==='candle'?0:Math.round(rand(-12,12)))};
+      state.toppings.push(t);state.topTypes.add(selTop);layer.appendChild(toppingEl(t));SFX.tap();
+    }
+    cakeBody.addEventListener('pointerdown',place); // attached once; rebuild only swaps innerHTML
+
+    // ---- shapes ----
+    const shapesEl=document.getElementById('shapes');
+    SHAPES.forEach(sp=>{const b=document.createElement('div');b.className='shapebtn'+(sp.id===state.shape?' sel':'');b.textContent=sp.label;
+      b.onclick=()=>{state.shape=sp.id;[...shapesEl.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');rebuild();};
+      shapesEl.appendChild(b);});
+
+    // ---- frosting & decoration palettes (theme-driven) ----
+    const sw=document.getElementById('swatches');
+    const tb=document.getElementById('topbtns');
+    function fixedColor(type){const a=state.theme.accent;
+      if(type==='star')return '#F4C04E';if(type==='cherry')return '#D6244B';if(type==='sprinkle')return a;return a;}
+    function renderFrostings(){
+      sw.innerHTML='';
+      state.theme.frostings.forEach(c=>{const d=document.createElement('div');d.className='swatch'+(c.toLowerCase()===state.frost.toLowerCase()?' sel':'');d.style.background=c;
+        d.onclick=()=>{state.frost=c;[...sw.children].forEach(x=>x.classList.remove('sel'));d.classList.add('sel');cakeBody.style.setProperty('--frost',c);};
+        sw.appendChild(d);});
+    }
+    function renderDecos(){
+      tb.innerHTML='';selTop=null;
+      state.theme.decos.forEach(type=>{const b=document.createElement('div');b.className='topbtn';
+        const prev=toppingEl({type:type,x:0,y:0,c:fixedColor(type),r:0});
+        prev.classList.add('prev');prev.style.animation='none';prev.style.left='';prev.style.top='';
+        b.appendChild(prev);const l=document.createElement('span');l.className='tl';l.textContent=TOPLABEL[type]||type;b.appendChild(l);
+        b.onclick=()=>{selTop=type;[...tb.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
+        tb.appendChild(b);});
+    }
+
+    // ---- themes ----
+    function applyTheme(th){
+      state.theme=th;
+      state.frost=th.hero;
+      state.toppings.forEach(t=>{t.c=toppingColor(t.type);}); // re-theme existing decorations
+      rebuild();
+      cakeBody.style.setProperty('--frost',state.frost);
+      renderFrostings();renderDecos();
+    }
+    const themesEl=document.getElementById('themes');
+    THEMES.forEach(th=>{const b=document.createElement('div');b.className='themebtn'+(th.id===state.theme.id?' sel':'');
+      b.innerHTML=`<span class="te">${th.emoji}</span>${th.label}`;
+      b.onclick=()=>{[...themesEl.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');applyTheme(th);};
+      themesEl.appendChild(b);});
+
+    renderFrostings();renderDecos();
+
+    document.getElementById('finishBtn').onclick=()=>{
+      SFX.tap();
+      let s2=45+Math.min(40,state.toppings.length*4)+Math.min(15,(state.topTypes.size-1)*5);
+      state.scores.decorate=Math.round(clamp(s2,0,100));results();};
+  }
+
+  /* ============ RESULTS ============ */
+  function results(){
+    showStepper(false);
+    const sc=state.scores, total=Math.round((sc.measure+sc.mix+sc.bake+sc.decorate)/4);
+    let grade,blurb,big;
+    if(total>=92){grade='Star Baker';big='⭐';blurb='Flawless. The judges are speechless.';}
+    else if(total>=82){grade='A';big='🏆';blurb='Bakery-window worthy!';}
+    else if(total>=70){grade='B';big='😋';blurb='Delicious and proud of it.';}
+    else if(total>=55){grade='C';big='🙂';blurb='A little rough, but tasty.';}
+    else{grade='Keep practising';big='😅';blurb='Hey, more cake to eat!';}
+    stats.baked++;if(total>stats.best)stats.best=total;saveStats(stats);
+    const r=state.recipe, sponge=state.bakedColor||r.sponge;
+    screen.innerHTML=`
+      <div class="center"><div style="font-size:40px;line-height:1">${big}</div>
+        <div class="grade">${total}</div><h2 style="color:var(--cherry-dk);margin-top:2px">${grade}</h2>
+        <p class="sub">${blurb}</p></div>
+      <div class="cake-stage"><div class="plate"></div><div class="cake-body" id="rcake"></div></div>
+      <div style="margin-top:8px">
+        ${barRow('🥣 Measure',sc.measure)}${barRow('🌀 Mix',sc.mix)}${barRow('🔥 Bake',sc.bake)}${barRow('🎀 Decorate',sc.decorate)}</div>
+      <button class="btn mt" id="again">Bake another cake</button>
+      <button class="btn ghost mt-s" id="share">${r.name} • tap to copy score</button>
+      <button class="btn ghost mt-s" id="feedbackBtn">💌 Tell us what you think</button>`;
+    const rc=document.getElementById('rcake');
+    const layer=renderCake(rc,state.shape,state.frost,sponge);
+    state.toppings.forEach(t=>{const el=toppingEl(t);el.style.animation='none';layer.appendChild(el);});
+    requestAnimationFrame(()=>document.querySelectorAll('.bar > i').forEach(el=>el.style.width=el.dataset.w+'%'));
+    card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),500);
+    if(total>=82){confettiBurst(total>=92?40:26);SFX.star();}
+    document.getElementById('again').onclick=()=>intro();
+    document.getElementById('share').onclick=()=>{
+      const txt=`🧁 Sweet Steps — ${r.name}: ${total}/100 (${grade})`;
+      if(navigator.share){navigator.share({title:'Sweet Steps',text:txt}).catch(()=>{});}
+      else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>toast('Score copied!'),()=>toast(txt));}
+      else{toast(txt);}
+    };
+    document.getElementById('feedbackBtn').onclick=()=>feedback();
+  }
+  function barRow(label,v){return `<div class="brk"><span>${label}</span><span>${v}%</span></div><div class="bar"><i data-w="${v}"></i></div>`;}
+
+  /* ============ FEEDBACK ============ */
+  const FEEDBACK_REPO='LaghariUX/cake-baking-game'; // change this if you move repos
+  function feedback(){
+    showStepper(false);
+    let mood=null;
+    screen.innerHTML=`
+      <div class="center">
+        <div style="font-size:38px;line-height:1">💌</div>
+        <h2>Tell us what you think!</h2>
+        <p class="sub">Your ideas help make the next update even sweeter 🍰</p>
+      </div>
+      <div class="fb-label center">How much fun was this game?</div>
+      <div class="moodrow" id="moodrow">
+        <div class="moodbtn" data-m="5" data-l="Loved it">😍</div>
+        <div class="moodbtn" data-m="4" data-l="Really fun">😄</div>
+        <div class="moodbtn" data-m="3" data-l="Pretty good">🙂</div>
+        <div class="moodbtn" data-m="2" data-l="It was OK">😐</div>
+        <div class="moodbtn" data-m="1" data-l="Not so fun">😢</div>
+      </div>
+      <div class="fb-label">What was your favorite part? (optional)</div>
+      <input class="fb-input" id="fbFav" maxlength="60" placeholder="Decorating the cake!">
+      <div class="fb-label">Anything you'd add or change? (optional)</div>
+      <textarea class="fb-textarea" id="fbIdea" maxlength="200" placeholder="Maybe more cake shapes!"></textarea>
+      <div class="fb-count" id="fbCount">0 / 200</div>
+      <div class="fb-label">Your name or nickname (optional)</div>
+      <input class="fb-input" id="fbName" maxlength="24" placeholder="Just for fun — totally optional!">
+      <button class="btn mt" id="fbSend">Send my feedback 💌</button>
+      <button class="btn ghost mt-s" id="fbBack">Back</button>`;
+
+    const moodrow=document.getElementById('moodrow');
+    [...moodrow.children].forEach(b=>{b.onclick=()=>{mood=b;[...moodrow.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};});
+
+    const idea=document.getElementById('fbIdea'),cnt=document.getElementById('fbCount');
+    idea.addEventListener('input',()=>cnt.textContent=idea.value.length+' / 200');
+
+    document.getElementById('fbBack').onclick=()=>intro();
+    document.getElementById('fbSend').onclick=()=>{
+      if(!mood){toast('Pick a face first! 😊');return;}
+      const fav=document.getElementById('fbFav').value.trim();
+      const ideaTxt=idea.value.trim();
+      const name=document.getElementById('fbName').value.trim()||'A player';
+      const title='🍰 Feedback from '+name+' — '+mood.textContent+' '+mood.dataset.l;
+      const body=[
+        '**Fun rating:** '+mood.textContent+' ('+mood.dataset.l+')',
+        fav?('**Favorite part:** '+fav):'',
+        ideaTxt?('**Ideas to add/change:** '+ideaTxt):'',
+        '',
+        '_Sent from the Sweet Steps in-game feedback form 🧁_'
+      ].filter(Boolean).join('\n\n');
+      const url='https://github.com/'+FEEDBACK_REPO+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body)+'&labels=feedback';
+      window.open(url,'_blank');
+      toast('Almost done! Tap "Submit new issue" on the page that opened ✨');
+    };
+  }
+
+  intro();
+})();
+</script>
+</body>
+</html>
